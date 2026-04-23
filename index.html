@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Album</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Georgia', serif;
+  background: linear-gradient(135deg, #f9c6d8 0%, #f4a0bf 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1500px;
+  overflow: hidden;
+}
+.album-container {
+  position: relative;
+  width: 900px;
+  height: 650px;
+  max-width: 90vw;
+  max-height: 85vh;
+  transform-style: preserve-3d;
+}
+.book {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+.cover {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #d4537e 0%, #993556 100%);
+  border-radius: 10px;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1s ease;
+  cursor: pointer;
+  box-shadow: 0 20px 60px rgba(153,53,86,0.4);
+}
+.book.closed .cover { transform: rotateY(0deg); }
+.book:not(.closed) .cover { transform: rotateY(-160deg); }
+.cover-front {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fbeaf0;
+  gap: 8px;
+}
+.cover-title { font-size: 3.5em; font-weight: bold; text-shadow: 2px 2px 6px rgba(0,0,0,0.2); }
+.cover-subtitle { font-size: 1.4em; letter-spacing: 0.15em; opacity: 0.85; }
+.heart { font-size: 2em; margin-top: 8px; }
+.corner-decoration {
+  position: absolute;
+  width: 55px;
+  height: 55px;
+  background: #f4c0d1;
+  border-radius: 50%;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.15);
+}
+.corner-top-left { top: 20px; left: 20px; }
+.corner-top-right { top: 20px; right: 20px; }
+.corner-bottom-left { bottom: 20px; left: 20px; }
+.corner-bottom-right { bottom: 20px; right: 20px; }
+.open-instruction {
+  position: absolute;
+  bottom: -55px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #72243e;
+  font-size: 1.1em;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.pages-container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  display: none;
+}
+.book:not(.closed) .pages-container { display: block; }
+.page {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #fff9fb;
+  border-radius: 5px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 40px rgba(153,53,86,0.2);
+}
+.photo-frame {
+  width: 480px;
+  height: 480px;
+  max-width: 80%;
+  max-height: 78%;
+  background: #fbeaf0;
+  border: 14px solid #f4c0d1;
+  box-shadow: 0 6px 20px rgba(212,83,126,0.2), inset 0 0 20px rgba(212,83,126,0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-radius: 4px;
+}
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #d4537e;
+  opacity: 0.45;
+}
+.photo-placeholder svg { width: 64px; height: 64px; }
+.photo-placeholder span { font-size: 13px; letter-spacing: 0.1em; }
+.photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+.nav-button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 58px;
+  height: 58px;
+  background: white;
+  border: 2px solid #f4c0d1;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.4em;
+  color: #d4537e;
+  box-shadow: 0 4px 15px rgba(212,83,126,0.2);
+  transition: all 0.3s;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.book:not(.closed) .nav-button { display: flex; }
+.nav-button:hover:not(:disabled) {
+  background: #d4537e;
+  color: white;
+  border-color: #d4537e;
+  transform: translateY(-50%) scale(1.1);
+}
+.nav-button:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-left { left: -80px; }
+.nav-right { right: -80px; }
+.page-counter {
+  margin-top: 16px;
+  background: #f4c0d1;
+  color: #72243e;
+  padding: 8px 20px;
+  border-radius: 25px;
+  font-size: 0.95em;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+.close-button {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 46px;
+  height: 46px;
+  background: #d4537e;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.3em;
+  box-shadow: 0 4px 12px rgba(212,83,126,0.3);
+  transition: all 0.3s;
+  z-index: 1001;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.book:not(.closed) .close-button { display: flex; }
+.close-button:hover { background: #993556; transform: scale(1.1); }
+.music-control {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 56px;
+  height: 56px;
+  background: #d4537e;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.4em;
+  box-shadow: 0 4px 15px rgba(212,83,126,0.35);
+  z-index: 1000;
+  transition: all 0.3s;
+}
+.music-control:hover { background: #993556; transform: scale(1.1); }
+@media (max-width: 768px) {
+  .album-container { width: 95vw; height: 70vh; }
+  .nav-left { left: -46px; }
+  .nav-right { right: -46px; }
+  .cover-title { font-size: 2.4em; }
+}
+</style>
+</head>
+<body>
+<div class="album-container">
+  <div class="book closed" id="book">
+    <div class="cover" id="cover" onclick="openBook()">
+      <div class="cover-front">
+        <div class="corner-decoration corner-top-left"></div>
+        <div class="corner-decoration corner-top-right"></div>
+        <div class="cover-title">Paris</div>
+        <div class="cover-subtitle">Infiel</div>
+        <div class="heart">&#9825;</div>
+        <div class="corner-decoration corner-bottom-left"></div>
+        <div class="corner-decoration corner-bottom-right"></div>
+      </div>
+      <div class="open-instruction">Click to open the album</div>
+    </div>
+    <div class="pages-container">
+      <div class="page" id="currentPage">
+        <div class="photo-frame" id="photoFrame"></div>
+        <div class="page-counter" id="pageCounter">1 / 6</div>
+      </div>
+      <button class="close-button" id="closeBtn" onclick="closeBook()">&#10005;</button>
+      <button class="nav-button nav-left" id="prevBtn" onclick="previousPage()">&#9664;</button>
+      <button class="nav-button nav-right" id="nextBtn" onclick="nextPage()">&#9654;</button>
+    </div>
+  </div>
+</div>
+
+<button class="music-control" id="musicBtn" onclick="toggleMusic()">&#9835;</button>
+
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+  <source src="music.wav" type="audio/wav">
+</audio>
+
+<script>
+  const book = document.getElementById('book');
+  const photoFrame = document.getElementById('photoFrame');
+  const pageCounter = document.getElementById('pageCounter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const music = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicBtn');
+
+  let currentPage = 0;
+  const totalPages = 6;
+  let bookOpened = false;
+  let isPlaying = false;
+
+  // Replace these with your actual photo filenames
+  const photos = [
+    'photo1.jpg',
+    'photo2.jpg',
+    'photo3.jpg',
+    'photo4.jpg',
+    'photo5.jpg',
+    'photo6.jpg'
+  ];
+
+  const placeholder = `<div class="photo-placeholder">
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="10" width="56" height="44" rx="4" stroke="#d4537e" stroke-width="2.5"/>
+      <circle cx="22" cy="26" r="6" stroke="#d4537e" stroke-width="2.5"/>
+      <path d="M4 42l14-12 10 10 10-14 22 18" stroke="#d4537e" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>
+    <span>photo placeholder</span>
+  </div>`;
+
+  function openBook() {
+    if (!bookOpened) {
+      book.classList.remove('closed');
+      bookOpened = true;
+      currentPage = 1;
+      updatePage();
+    }
+  }
+
+  function closeBook() {
+    book.classList.add('closed');
+    bookOpened = false;
+    currentPage = 0;
+  }
+
+  function updatePage() {
+    if (currentPage === 0) { closeBook(); return; }
+    const photoUrl = photos[currentPage - 1];
+    const img = new Image();
+    img.onload = () => { photoFrame.innerHTML = `<img src="${photoUrl}" alt="Photo ${currentPage}">`; };
+    img.onerror = () => { photoFrame.innerHTML = placeholder; };
+    img.src = photoUrl;
+    pageCounter.textContent = `${currentPage} / ${totalPages}`;
+    prevBtn.disabled = currentPage === 1;
+    nextBtn.disabled = currentPage === totalPages;
+  }
+
+  function nextPage() { if (currentPage < totalPages) { currentPage++; updatePage(); } }
+  function previousPage() { if (currentPage > 1) { currentPage--; updatePage(); } }
+
+  function toggleMusic() {
+    if (isPlaying) { music.pause(); musicBtn.textContent = '\u266B'; isPlaying = false; }
+    else { music.play(); musicBtn.textContent = '\u23F8'; isPlaying = true; }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!bookOpened) return;
+    if (e.key === 'ArrowRight') nextPage();
+    if (e.key === 'ArrowLeft') previousPage();
+    if (e.key === 'Escape') closeBook();
+  });
+</script>
+</body>
+</html>
